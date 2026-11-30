@@ -1419,7 +1419,7 @@ function ofSync() {
   const add = (k, o) => { const p = keep[k] || ofMk(Object.assign({key: k}, o.home, {at: o.home})); ppl.push(Object.assign(p, o)); };
   add("boss", {name: OF_SET.fake ? "老闆" : "水果王", look: "boss", home: Object.assign(ofRoomPt("主管室", 0), {sit: true}), role: "boss", active: false});
   add("ol", {name: "秘書", look: OF_OL_OUTFITS[Math.floor(Date.now() / 1200e3) % OF_OL_OUTFITS.length], home: Object.assign(ofRoomPt("主管室", 2), {sit: false}), role: "ol", active: true});   // 上班下班都跟著老闆
-  add("cc", {name: "總機", look: "cc", home: ofRoomPt("主管室", 1), role: "cc", active: true});
+  add("cc", {name: OF_SET.fake ? "總機" : "Kevin（總機）", look: "cc", home: ofRoomPt("主管室", 1), role: "cc", active: true});
   add("sunny", {name: OF_SET.fake ? "外勤" : "Sunny", look: "G", home: ofRoomPt("摸魚區", 5), role: "G", active: true});
   const nx = Math.max(2, Math.min(5, Object.values(OF.desks).filter(d => ofActive(d.m)).length >> 1));
   for (let i = 0; i < nx; i++) add("x" + i, {name: "小C", look: i % 2 ? "Xf" : "X", home: ofRoomPt("茶水間", i), role: "X", small: !(i % 2), active: true});
