@@ -1280,6 +1280,15 @@ function ofActive(m) {
 const OF_SET = (() => { try { return JSON.parse(localStorage.getItem("cc.office") || "{}"); } catch (e) { return {}; } })();
 OF_SET.hide = OF_SET.hide || []; OF_SET.fake = !!OF_SET.fake;
 function ofSave() { try { localStorage.setItem("cc.office", JSON.stringify(OF_SET)); } catch (e) {} }
+// 👔 員工名冊（Josh 12/01：每個專案負責人給一個人名；辦公室人物叫人名、桌牌是專案名；誰不行就換人換名字，總機管 HR；名冊正本 員工名冊.md）
+const OF_STAFF = {"control-center": "何家豪", "daytrade-intel": "林志明", "high-win-alliance": "王雅婷", "market-dashboard": "張建宏", "redshrimp-collab": "吳佩珊",
+  "red-shrimp-stock-picker": "劉怡君", "hongxia-ai-stock": "陳冠宇", "disposition-tool": "黃柏翰", "etf-alliance": "蔡佳穎", "operator": "鄭文傑", "yt-scan": "楊欣怡",
+  "busy-pineapple": "謝承恩", "quant-history-analysis": "李俊傑", "backtest-center": "許淑芬", "xq-strategist": "郭明哲", "xq-history-export": "洪詩涵",
+  "intl-news-impact": "曾國華", "line-monitor": "邱美玲", "ai-relay": "廖志豪", "ai-usage-meter": "賴宛儒", "tw-replay-sim": "蘇家銘", "evolution-plan": "江雨萱",
+  "engapp": "彭子軒", "weekly-checkin-calendar": "葉珮琪", "brproject": "潘冠廷", "home-pc-control": "羅思妤", "dev-qa": "簡宏毅", "sunny": "Sunny",
+  "tech-kline-chart": "范書豪", "line-helper": "方怡萱", "stock-beta-rebalance": "石振宇", "stock-selection-analysis": "杜欣妍", "elink": "戴品妤",
+  "corporate-fund-flow": "唐浩然", "fishing-stock-picker": "馮俊宏", "pdf-editor": "姚婉婷", "live-interpreter": "盧建志"};
+const ofStaff = m => OF_SET.fake ? ofName(m) : (OF_STAFF[m.id] || ofName(m));
 const OF_FAKE_A = ["星光", "藍海", "晨曦", "飛鷹", "青松", "極光", "火箭", "海豚", "北辰", "雲端", "橘子", "閃電", "銀河", "麥田", "燈塔", "彩虹"];
 const OF_FAKE_B = ["工作室", "研究所", "小組", "實驗室", "工坊", "企劃部", "分析室", "設計組"];
 function ofHash(t) { let h = 7; for (const ch of t) h = (h * 131 + ch.charCodeAt(0)) >>> 0; return h; }
@@ -1410,7 +1419,7 @@ function ofSync() {
     const idx = Object.values(OF.desks).filter(x => !ofActive(x.m) && !(x.m.status === "STALE" || ofHash(x.m.id) % 2 === 0)).indexOf(d);   // 摸魚區一人一格
     const home = act || deskSleep ? ofDeskPt(d, false) : ofRoomPt("摸魚區", idx), p = keep[k] || ofMk(Object.assign({key: k}, home, {at: home}));
     p.deskSleep = deskSleep; p.gaming = ofGaming(m);   // Josh 11/01：有的摸魚在位置上打遊戲
-    Object.assign(p, {name: ofName(m), look, fruit: ofFruit(m.id), home, desk: d, m, role: "owner", active: act, fail: m.status === "FAILED", idleLv: act ? 0 : m.status === "STALE" ? 2 : 1});   // 打混等級：1＝摸魚滑手機、2＝超過 7 天沒動＝睡死結蜘蛛網
+    Object.assign(p, {name: ofStaff(m), look, fruit: ofFruit(m.id), home, desk: d, m, role: "owner", active: act, fail: m.status === "FAILED", idleLv: act ? 0 : m.status === "STALE" ? 2 : 1});   // 打混等級：1＝摸魚滑手機、2＝超過 7 天沒動＝睡死結蜘蛛網
     ppl.push(p);
   });
   const add = (k, o) => { const p = keep[k] || ofMk(Object.assign({key: k}, o.home, {at: o.home})); ppl.push(Object.assign(p, o)); };
@@ -1758,7 +1767,7 @@ function ofPerson(c, p, now) {
     else { c.font = (p.small ? 11 : 15) + "px sans-serif"; c.textAlign = "center"; c.fillText(p.fruit, x + 1, y - h + 12); c.textAlign = "left"; }
   }
   c.globalAlpha = 1;
-  if (p.role !== "owner" || OF.sel === p) { c.font = "500 11px sans-serif"; const t = p.name, tw = c.measureText(t).width + 8; c.fillStyle = "#fff"; c.strokeStyle = OF_LOOK[p.look].shirt; ofRR(c, x - tw / 2, y + 4, tw, 15, 4); c.fill(); c.stroke(); c.fillStyle = "#333"; c.textAlign = "center"; c.fillText(t, x, y + 15); c.textAlign = "left"; }
+  if (p.role !== "owner" || OF.sel === p || (!OF_SET.fake && p.m && OF_STAFF[p.m.id])) { c.font = "500 11px sans-serif"; const t = p.name, tw = c.measureText(t).width + 8; c.fillStyle = "#fff"; c.strokeStyle = OF_LOOK[p.look].shirt; ofRR(c, x - tw / 2, y + 4, tw, 15, 4); c.fill(); c.stroke(); c.fillStyle = "#333"; c.textAlign = "center"; c.fillText(t, x, y + 15); c.textAlign = "left"; }
   const b = p.fail && !p.bubble ? "!" : p.bubble || (dim && Math.floor(now / 1500 + x) % 4 === 0 ? "z" : "");
   if (b) {
     c.font = "12px sans-serif"; const bw = c.measureText(b).width + 12, bx = Math.min(Math.max(x - bw / 2, 2), OF.W - bw - 2), by = y - h - 16;
@@ -1782,7 +1791,7 @@ function ofPick(ev) {
   OF.sel = best;
   if (!best) { OF.info.innerHTML = ""; return; }
   const m = best.m, f = m && (S.feed || []).find(x => x.pid === m.id);
-  OF.info.innerHTML = m ? (OF_SET.fake ? `<b>${esc(ofName(m))}</b> <span class="muted">${best.active ? "工作中" : "摸魚中"}</span>` : `<b>${esc(m.name)}</b> <span class="muted">${esc(m.ai || "")}｜${esc(m.status)}</span><div>${f ? esc(ago(f.t) + "：" + f.text.slice(0, 120)) : "最近沒有動態"}</div>`)
+  OF.info.innerHTML = m ? (OF_SET.fake ? `<b>${esc(ofName(m))}</b> <span class="muted">${best.active ? "工作中" : "摸魚中"}</span>` : `<b>${esc(ofStaff(m))}</b>｜<b>${esc(m.name)}</b> <span class="muted">${esc(m.ai || "")}｜${esc(m.status)}</span><div>${f ? esc(ago(f.t) + "：" + f.text.slice(0, 120)) : "最近沒有動態"}</div>`)
     : `<b>${esc(best.name)}</b> <span class="muted">${{boss: OF_SET.fake ? "老闆" : "Josh 本人", cc: "專案控制中心", ol: "老闆秘書，上班下班都跟著老闆", G: "Grok Bot：X 即時消息、查證、看圖", X: "Codex：檢查員、跑回測、補資料"}[best.role] || ""}</span>`;
 }
 function officeAttach() {
