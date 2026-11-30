@@ -1280,15 +1280,9 @@ function ofActive(m) {
 const OF_SET = (() => { try { return JSON.parse(localStorage.getItem("cc.office") || "{}"); } catch (e) { return {}; } })();
 OF_SET.hide = OF_SET.hide || []; OF_SET.fake = !!OF_SET.fake;
 function ofSave() { try { localStorage.setItem("cc.office", JSON.stringify(OF_SET)); } catch (e) {} }
-// 👔 員工名冊（Josh 12/01：每個專案負責人給一個人名；辦公室人物叫人名、桌牌是專案名；誰不行就換人換名字，總機管 HR；名冊正本 員工名冊.md）
-const OF_STAFF = {"control-center": "何家豪", "daytrade-intel": "林志明", "high-win-alliance": "王雅婷", "market-dashboard": "張建宏", "redshrimp-collab": "吳佩珊",
-  "red-shrimp-stock-picker": "劉怡君", "hongxia-ai-stock": "陳冠宇", "disposition-tool": "黃柏翰", "etf-alliance": "蔡佳穎", "operator": "鄭文傑", "yt-scan": "楊欣怡",
-  "busy-pineapple": "謝承恩", "quant-history-analysis": "李俊傑", "backtest-center": "許淑芬", "xq-strategist": "郭明哲", "xq-history-export": "洪詩涵",
-  "intl-news-impact": "曾國華", "line-monitor": "邱美玲", "ai-relay": "廖志豪", "ai-usage-meter": "賴宛儒", "tw-replay-sim": "蘇家銘", "evolution-plan": "江雨萱",
-  "engapp": "彭子軒", "weekly-checkin-calendar": "葉珮琪", "brproject": "潘冠廷", "home-pc-control": "羅思妤", "dev-qa": "簡宏毅", "sunny": "Sunny",
-  "tech-kline-chart": "范書豪", "line-helper": "方怡萱", "stock-beta-rebalance": "石振宇", "stock-selection-analysis": "杜欣妍", "elink": "戴品妤",
-  "corporate-fund-flow": "唐浩然", "fishing-stock-picker": "馮俊宏", "pdf-editor": "姚婉婷", "live-interpreter": "盧建志"};
-const ofStaff = m => OF_SET.fake ? ofName(m) : (OF_STAFF[m.id] || ofName(m));
+// 👔 員工名冊（Josh 12/01：英文菜市場名、不跟專案名有關；每個專案負責人給一個人名；辦公室人物叫人名、桌牌是專案名；誰不行就換人換名字，總機管 HR；名冊正本 員工名冊.md）
+const OF_STAFF = {"control-center": ["Kevin", "M"], "daytrade-intel": ["Jason", "M"], "high-win-alliance": ["Vivian", "F"], "market-dashboard": ["Eric", "M"], "redshrimp-collab": ["Amy", "F"], "red-shrimp-stock-picker": ["Peggy", "F"], "hongxia-ai-stock": ["Allen", "M"], "disposition-tool": ["Tony", "M"], "etf-alliance": ["Cindy", "F"], "operator": ["Michael", "M"], "yt-scan": ["Ivy", "F"], "busy-pineapple": ["Jerry", "M"], "quant-history-analysis": ["David", "M"], "backtest-center": ["Grace", "F"], "xq-strategist": ["Andy", "M"], "xq-history-export": ["Tina", "F"], "intl-news-impact": ["Steven", "M"], "line-monitor": ["Wendy", "F"], "ai-relay": ["Sam", "M"], "ai-usage-meter": ["Joyce", "F"], "tw-replay-sim": ["Ryan", "M"], "evolution-plan": ["Emily", "F"], "engapp": ["Leo", "M"], "weekly-checkin-calendar": ["Sandy", "F"], "brproject": ["Vincent", "M"], "home-pc-control": ["Annie", "F"], "dev-qa": ["Frank", "M"], "tech-kline-chart": ["Jack", "M"], "line-helper": ["Judy", "F"], "stock-beta-rebalance": ["Alex", "M"], "stock-selection-analysis": ["Iris", "F"], "elink": ["Mandy", "F"], "corporate-fund-flow": ["Ken", "M"], "fishing-stock-picker": ["Ben", "M"], "pdf-editor": ["Sharon", "F"], "live-interpreter": ["Johnny", "M"], "sunny": ["Sunny", "G"]};   // [英文名, 性別 M/F]；性別決定辦公室人物男女造型
+const ofStaff = m => OF_SET.fake ? ofName(m) : ((OF_STAFF[m.id] || [])[0] || ofName(m));
 const OF_FAKE_A = ["星光", "藍海", "晨曦", "飛鷹", "青松", "極光", "火箭", "海豚", "北辰", "雲端", "橘子", "閃電", "銀河", "麥田", "燈塔", "彩虹"];
 const OF_FAKE_B = ["工作室", "研究所", "小組", "實驗室", "工坊", "企劃部", "分析室", "設計組"];
 function ofHash(t) { let h = 7; for (const ch of t) h = (h * 131 + ch.charCodeAt(0)) >>> 0; return h; }
@@ -1413,7 +1407,7 @@ function ofSync() {
   OF.ppl.forEach(p => keep[p.key] = p);
   const ppl = [];
   Object.values(OF.desks).forEach(d => {
-    const m = d.m, ai = m.ai || "", k = "p:" + m.id, look0 = /大C|Claude/.test(ai) ? "C" : /Sunny/.test(ai) ? "G" : "X", look = look0 !== "G" && ofHash(m.id) % 2 ? look0 + "f" : look0 === "X" && ofHash(m.id) % 4 === 0 ? "Xm" : look0;   // 11/12：大小C 員工約一半換女生（Cf／Xf，依專案固定）；男小C 約一半換裸上身猛男 Xm（Josh：「一些男員工換成裸上身的猛男小C」）
+    const m = d.m, ai = m.ai || "", k = "p:" + m.id, look0 = /大C|Claude/.test(ai) ? "C" : /Sunny/.test(ai) ? "G" : "X", sx = (OF_STAFF[m.id] || [])[1], fem = sx ? sx === "F" : ofHash(m.id) % 2 === 1, look = look0 !== "G" && fem ? look0 + "f" : look0 === "X" && ofHash(m.id) % 4 === 0 ? "Xm" : look0;   // 12/01：有員工資料就照登記的性別   // 11/12：大小C 員工約一半換女生（Cf／Xf，依專案固定）；男小C 約一半換裸上身猛男 Xm（Josh：「一些男員工換成裸上身的猛男小C」）
     // Josh 11/01：「出差的人太多了，抓少一點，有的人在位置上睡」→ 超過 7 天沒動的、和一半的摸魚的，就趴在自己位子上睡；其他才去摸魚區
     const act = ofActive(m), deskSleep = !act && (m.status === "STALE" || ofHash(m.id) % 2 === 0);
     const idx = Object.values(OF.desks).filter(x => !ofActive(x.m) && !(x.m.status === "STALE" || ofHash(x.m.id) % 2 === 0)).indexOf(d);   // 摸魚區一人一格
