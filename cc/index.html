@@ -607,7 +607,11 @@ function hdrUsage() {
   const U = S.usage, c = (U.claude_limit || {}).week, x = (U.codex_limit || {}).used_percent;
   const b = v => `<span style="display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle"><span style="display:block;height:6px;border-radius:3px;width:${Math.min(100, v)}%;background:${v > 85 ? "var(--FAILED)" : v > 60 ? "var(--BLOCKED)" : "var(--RUNNING)"}"></span></span>`;
   const G = U.sunny || {}, g = G.X額度_上限 ? Math.round(G.X額度_今日已用 * 100 / G.X額度_上限) : null;
-  el.innerHTML = (c != null ? `<span title="大C 本週額度">${ICON_C} ${c}% ${b(c)}</span>` : "") + (x != null ? `<span title="小C 本週額度">${ICON_X} ${Math.round(x)}% ${b(x)}</span>` : "") + `<span title="Sunny 今天 X 額度（Sunny 交件時更新）">${ICON_G} ${g != null ? g + "% " + b(g) : "—"}</span>`;
+  const A = U.xiaoa || {}, a = A.pct != null && A.pct !== "" ? Math.round(+A.pct) : null;   // Josh 12/05：小A 排第二
+  // Josh 12/05：滑過去顯示重置時間
+  const rt = v => { if (!v) return "—"; const d = typeof v === "number" ? new Date(v * 1000) : new Date(String(v).replace(" ", "T")); if (isNaN(d)) return "重置 " + v; const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 重置`; };
+  const CL = U.claude_limit || {}, XL = U.codex_limit || {};
+  el.innerHTML = (c != null ? `<span title="${rt(CL.week_reset)}">${ICON_C} ${c}% ${b(c)}</span>` : "") + `<span title="${A.reset ? rt(A.reset) : "—"}">${ICON_A} ${a != null ? a + "% " + b(a) : "—"}</span>` + (x != null ? `<span title="${rt(XL.resets_at)}">${ICON_X} ${Math.round(x)}% ${b(x)}</span>` : "") + `<span title="${rt(G.Grok用量_重置)}">${ICON_G} ${g != null ? g + "% " + b(g) : "—"}</span>`;
 }
 function renderTabs() {
   hdrUsage();
@@ -626,6 +630,7 @@ function renderTabs() {
 const ICON_C = `<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-3px;border-radius:4px;background:#D97757"><g stroke="#fff" stroke-width="1.7" stroke-linecap="round">${[0,30,60,90,120,150].map(a => `<line x1="10" y1="3.2" x2="10" y2="16.8" transform="rotate(${a} 10 10)"/>`).join("")}</g></svg>`;
 const ICON_X = `<img src="assets/web/icons/codex_tile.png" alt="小C" width="16" height="16" style="vertical-align:-3px;border-radius:4px;box-shadow:0 0 0 1px #8888">`;   // Josh 10/10 提供的 Codex 圖（黑底白花結）
 const ICON_G = `<img src="assets/web/icons/grok_tile.png" alt="Sunny" width="16" height="16" style="vertical-align:-3px;border-radius:4px;background:#000;box-shadow:0 0 0 1px #8888">`;   // Josh 10/17：Grok Bot（Sunny）
+const ICON_A = `<img src="assets/web/icons/antigravity_tile.png" alt="小A" width="16" height="16" style="vertical-align:-3px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px #8888">`;   // Josh 12/05：小A（Antigravity）
 const icoBig = (big) => big ? ICON_C : ICON_X;
 const whoBadge = w => w ? `<span class="who who-${w === "小C" ? "codex" : "claude"}" title="${w === "小C" ? "小C（Codex）" : "大C（Claude）"}">${icoBig(w !== "小C")} ${w}</span> ` : "";
 // ===== 頻道表（Josh 10/13）：每個專案在哪幾個大C／小C 對話工作；一張清單、專案當小標題 =====
