@@ -231,7 +231,7 @@
 <header>
   <img id="logo" alt="" style="display:none;height:28px">
   <h1>AI Project Control Center</h1>
-  <button id="obbtn" onclick="openOnboard()" title="跳到「新專案使用規定」：複製開場句" style="font-size:13px;padding:2px 10px;border-radius:12px">➕ 開新專案</button>
+  <button id="obbtn" onclick="openOnboard()" title="專案功能：新專案報到、專案交接（換視窗）開場句" style="font-size:13px;padding:2px 10px;border-radius:12px">🗂 專案功能</button>
   <button id="themebtn" onclick="cycleTheme()" title="切換顏色：自動（跟手機／電腦）→ 亮 → 暗">🌓 自動</button>
   <span id="hdrusage" style="display:flex;gap:14px;align-items:center;font-size:13px"></span>
   <div class="meta"><div id="clock"></div><div id="gen"></div></div>
@@ -1073,8 +1073,13 @@ function obCopy(btn) {
   else { t.select(); document.execCommand("copy"); done(); }
 }
 function onboardHtml() {
-  return `<h2>📘 新專案使用規定 <small>複製開場句</small></h2>
-    <div class="obgrid">
+  return `<h2>🗂 專案功能 <small>複製開場句</small></h2>
+    <div style="display:flex;gap:6px;margin:0 0 10px">
+      <button id="obtab-new" onclick="obTab('new')" style="font-size:14px;padding:3px 14px;border-radius:12px">➕ 新專案</button>
+      <button id="obtab-ho" onclick="obTab('ho')" style="font-size:14px;padding:3px 14px;border-radius:12px">🔁 專案交接</button>
+    </div>
+    <div id="obpane-ho" style="display:none">${handoffHtml()}</div>
+    <div id="obpane-new" class="obgrid">
       <div style="display:grid;gap:8px;align-content:start">
         <div>在新對話（大C、小C、Grok Bot 都一樣）<b>第一句</b>貼這段：</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -1099,6 +1104,43 @@ function onboardHtml() {
       <div><img src="${aurl("onboard_flow.svg")}" alt="新專案流程圖" style="width:100%;max-width:420px;display:block;margin:0 auto" onerror="this.parentNode.innerHTML='<div class=muted>流程圖製作中（小C）</div>'"></div>
     </div>`;
 }
+// 🔁 專案交接（Josh 12/14）：換視窗開場句；細節在 標準流程.md 第 13 條，規則改了只改那份
+const HO_FILE = "C:\\Users\\AIstation\\AI_Coworker\\WIN程式工具人\\ControlCenter\\標準流程.md";
+function handoffHtml() {
+  return `<div style="display:grid;gap:8px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <select id="hokind" onchange="hoUpdate()"><option value="大C">大C（Claude）</option><option value="小A">小A（Antigravity）</option><option value="小C">小C（Codex）</option></select>
+      <input id="honame" oninput="hoUpdate()" placeholder="專案正式名稱" style="flex:1;min-width:140px">
+    </div>
+    <div class="section-title">① 貼給<b>舊視窗</b>（它寫交接、給你新視窗開場句）</div>
+    <textarea id="hoold" readonly rows="3" style="width:100%;box-sizing:border-box;font-size:14px"></textarea>
+    <div><button onclick="hoCopy('hoold',this)" style="font-size:15px;padding:4px 16px">📋 複製</button></div>
+    <div class="section-title">② 開新視窗，第一句貼這段</div>
+    <div class="muted" id="hotip"></div>
+    <textarea id="honew" readonly rows="4" style="width:100%;box-sizing:border-box;font-size:14px"></textarea>
+    <div><button onclick="hoCopy('honew',this)" style="font-size:15px;padding:4px 16px">📋 複製</button></div>
+    <div class="muted">新視窗會自己：讀規則／記憶／交接.md／worklog → 換視窗 ID（project.json、CLAUDE.md／AGENTS.md、視窗報到）→ 照尾碼命名 → 回你三五行。傳聲筒 10 分鐘內自動更新叫醒名單。舊視窗不要再用，封存你決定。</div>
+  </div>`;
+}
+function hoUpdate() {
+  const k = (document.getElementById("hokind") || {}).value || "大C";
+  const n = ((document.getElementById("honame") || {}).value || "").trim() || "（專案名稱）";
+  document.getElementById("hoold").value = `要換視窗了。照 ${HO_FILE} 第 13 條「換視窗」第 1 步：更新本專案 交接.md（身分、規則重點、最近完成、進行中、等我決定、要換 ID 的地方），worklog 記一筆，然後給我新視窗要貼的開場句。`;
+  document.getElementById("honew").value = `接手 ${n}（${k}）。照 ${HO_FILE} 第 13 條「換視窗」第 3 步：讀共用規則與記憶、本專案 交接.md、worklog 最後 40 行，把舊視窗 ID 換成你自己的（先備份），照尾碼命名${k === "大C" ? "、開遠端" : ""}，做完三五行回我：新 ID、改了哪幾處、在等我什麼。`;
+  document.getElementById("hotip").textContent = {大C: "Claude App → Code 開新對話，資料夾選 C:\\Users\\AIstation", 小A: "Antigravity 開新對話（視窗名尾碼加 a）", 小C: "Codex 開新對話（背景小C 不用換，派工程式會自己開）"}[k];
+}
+function hoCopy(id, btn) {
+  const t = document.getElementById(id);
+  const done = () => { btn.textContent = "✅ 已複製"; setTimeout(() => btn.textContent = "📋 複製", 2000); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(done, () => { t.select(); document.execCommand("copy"); done(); });
+  else { t.select(); document.execCommand("copy"); done(); }
+}
+function obTab(w) {
+  document.getElementById("obpane-new").style.display = w === "new" ? "" : "none";
+  document.getElementById("obpane-ho").style.display = w === "ho" ? "" : "none";
+  document.getElementById("obtab-new").style.fontWeight = w === "new" ? "700" : "400";
+  document.getElementById("obtab-ho").style.fontWeight = w === "ho" ? "700" : "400";
+}
 function openOnboard() {
   if (ui.tab !== "tidy") setTab("tidy");
   const el = document.getElementById("onboard");
@@ -1106,7 +1148,7 @@ function openOnboard() {
 }
 document.addEventListener("DOMContentLoaded", () => {
   const el = document.getElementById("onboard");
-  if (el) { el.innerHTML = onboardHtml(); obUpdate(); }
+  if (el) { el.innerHTML = onboardHtml(); obUpdate(); hoUpdate(); obTab("new"); }
 });
 function closeDetail() { ui.detail = null; document.getElementById("detail").classList.remove("on"); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
