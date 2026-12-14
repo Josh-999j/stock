@@ -1119,14 +1119,14 @@ function handoffHtml() {
     <div class="muted" id="hotip"></div>
     <textarea id="honew" readonly rows="4" style="width:100%;box-sizing:border-box;font-size:14px"></textarea>
     <div><button onclick="hoCopy('honew',this)" style="font-size:15px;padding:4px 16px">📋 複製</button></div>
-    <div class="muted">新視窗會自己：讀規則／記憶／交接.md／worklog → 換視窗 ID（project.json、CLAUDE.md／AGENTS.md、視窗報到）→ 用跟舊視窗一樣的名稱、舊的改名（舊MMDD）→ 回你三五行。傳聲筒 10 分鐘內自動更新叫醒名單。舊視窗不要再用，封存你決定。</div>
+    <div class="muted">新視窗會自己：讀規則／記憶／交接.md／worklog → 換視窗 ID（project.json、CLAUDE.md／AGENTS.md、視窗報到）→ 用跟舊視窗一樣的名稱、舊的改名加 o→ 回你三五行。傳聲筒 10 分鐘內自動更新叫醒名單。舊視窗不要再用，封存你決定。</div>
   </div>`;
 }
 function hoUpdate() {
   const k = (document.getElementById("hokind") || {}).value || "大C";
   const n = ((document.getElementById("honame") || {}).value || "").trim() || "（專案名稱）";
   document.getElementById("hoold").value = `要換視窗了。照 ${HO_FILE} 第 13 條「換視窗」第 1 步：更新本專案 交接.md（身分、規則重點、最近完成、進行中、等我決定、要換 ID 的地方），worklog 記一筆，然後給我新視窗要貼的開場句。`;
-  document.getElementById("honew").value = `接手 ${n}（${k}）。照 ${HO_FILE} 第 13 條「換視窗」第 3 步：讀共用規則與記憶、本專案 交接.md、worklog 最後 40 行，把舊視窗 ID 換成你自己的（先備份），視窗名稱用跟舊視窗一樣的、舊視窗改名「原名（舊MMDD）」並關遠端${k === "大C" ? "、自己開遠端" : ""}，做完三五行回我：新 ID、改了哪幾處、在等我什麼。`;
+  document.getElementById("honew").value = `接手 ${n}（${k}）。照 ${HO_FILE} 第 13 條「換視窗」第 3 步：讀共用規則與記憶、本專案 交接.md、worklog 最後 40 行，把舊視窗 ID 換成你自己的（先備份），視窗名稱用跟舊視窗一樣的、舊視窗改名「原名o」（尾碼加 o＝old，例 AI策略選股o、大盤監控網ao）並關遠端${k === "大C" ? "、自己開遠端" : ""}，做完三五行回我：新 ID、改了哪幾處、在等我什麼。`;
   document.getElementById("hotip").textContent = {大C: "Claude App → Code 開新對話，資料夾選 C:\\Users\\AIstation", 小A: "Antigravity 開新對話（視窗名尾碼加 a）", 小C: "Codex 開新對話（背景小C 不用換，派工程式會自己開）"}[k];
 }
 function hoCopy(id, btn) {
