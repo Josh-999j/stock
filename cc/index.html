@@ -700,13 +700,18 @@ function usagePanel() {
   const dsum = (d, k) => Object.values(U.days[d] || {}).reduce((s, v) => s + (v[k] || 0), 0);
   const pct = L.used_percent, reset = L.resets_at ? new Date(L.resets_at * 1000).toLocaleString("zh-TW", {hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}) : "";
   const lim = pct == null ? '<span class="muted">（還沒讀到小C 額度）</span>'
-    : `${ICON_X} 小C 本週 <b>${esc(pct)}%</b> <span style="display:inline-block;width:140px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle"><span style="display:block;height:8px;border-radius:4px;width:${Math.min(100, pct)}%;background:${pct > 85 ? "var(--FAILED)" : pct > 60 ? "var(--BLOCKED)" : "var(--text)"}"></span></span> ${reset ? "・" + esc(reset) + " 重置" : ""}`;
+    : `${ICON_X} 小C 本週 <b>${esc(pct)}%</b> <span style="display:inline-block;width:140px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle"><span style="display:block;height:8px;border-radius:4px;width:${Math.min(100, pct)}%;background:${pct > 85 ? "var(--FAILED)" : pct > 60 ? "var(--BLOCKED)" : "var(--text)"}"></span></span> ${reset ? "・" + esc(reset) + " 重置" : ""}${L.five_hour != null ? `　5 小時 <b>${esc(L.five_hour)}%</b>${L.five_hour_resets_at ? "（" + new Date(L.five_hour_resets_at * 1000).toLocaleTimeString("zh-TW", {hour12: false, hour: "2-digit", minute: "2-digit"}) + " 重置）" : ""}` : ""}`;
   // 大C 額度（claude_quota.json，總機定時寫）：5 小時＋本週
   const CL = Object.fromEntries(Object.entries(U.claude_limit || {}).map(([k, v]) => [k, typeof v === "string" ? v.replace("（台北時間）", "") : v])), pbar = (v, c) => `<span style="display:inline-block;width:140px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle"><span style="display:block;height:8px;border-radius:4px;width:${Math.min(100, v)}%;background:${v > 85 ? "var(--FAILED)" : v > 60 ? "var(--BLOCKED)" : c}"></span></span>`;
   const climx = CL.week == null ? '<span class="muted">（還沒讀到大C 額度）</span>'
     : `${ICON_C} 大C 本週 <b>${esc(CL.week)}%</b> ${pbar(CL.week, "#d97757")}${CL.week_reset ? "・" + esc(CL.week_reset.slice(5)) + " 重置" : ""}　5 小時 <b>${esc(CL.five_hour)}%</b>${CL.five_hour_reset ? "（" + esc(CL.five_hour_reset.slice(11)) + " 重置）" : ""}`;
-  return `<section class="box"><h2>🔋 大C／小C 用量 <small>本週排名</small></h2>
+  // 小A（Josh 12/17「這沒有小A」）：小A 自己寫的 用量.json；% 沒有官方讀數時是換算的，標「估」。小A 沒分專案，不進下面排名表
+  const A = U.xiaoa || {}, aDays = A.days || {};
+  const alim = A.pct == null && !A.today_new_tokens ? '<span class="muted">（還沒讀到小A 額度）</span>'
+    : `${ICON_A} 小A 本週 <b>${A.pct == null ? "—" : Math.round(+A.pct) + "%"}</b>${A.pct_source === "official" || A.pct == null ? "" : "（估）"} ${A.pct == null ? "" : pbar(+A.pct, "#4285f4")}${A.reset ? "・" + esc(String(A.reset).slice(5, 16)) + " 重置" : ""}　今天新增 <b>${kfmt(A.today === U.today ? A.today_new_tokens : 0)}</b>・${esc(String(A.updated || "").slice(5, 16))} 更新`;
+  return `<section class="box"><h2>🔋 大C／小A／小C 用量 <small>本週排名</small></h2>
     <div style="margin-bottom:4px">${climx}</div>
+    <div style="margin-bottom:4px">${alim}</div>
     <div style="margin-bottom:6px">${lim}</div>
     ${(() => { const G = U.sunny || {}; if (!G.更新 && G.X額度_今日已用 == null) return ""; const xp = G.X額度_上限 ? Math.round(G.X額度_今日已用 * 100 / G.X額度_上限) : null;
       return `<div style="margin-bottom:6px">${ICON_G} Sunny　X 額度今天 <b>${xp == null ? "—" : xp + "%"}</b>（${esc(G.X額度_今日已用 ?? "—")}／${esc(G.X額度_上限 ?? "—")}）${G.Grok用量 ? "　Grok " + esc(G.Grok用量) : ""}・${esc(String(G.更新 || "").slice(5, 16).replace("T", " "))} 更新</div>`; })()}
@@ -719,7 +724,8 @@ function usagePanel() {
         ? `<button style="margin-top:4px;font-size:13px" onclick="ui.usageOpen=!ui.usageOpen;render()">${ui.usageOpen ? "▲ 收起，只看前 6 名" : `▼ 其他 ${n} 項`}</button>` : "");
     })()}
     <div class="muted" style="font-size:12px;margin-top:6px">近 7 天大C 新增：${daysK.map(d => `${esc(d.slice(5))} ${kfmt(dsum(d, "claude_new"))}`).join("・")}<br>
-    % 是各算各的：大C 那行佔大C 額度、小C 那行佔小C 額度。字數只算新增（快取不算）。</div></section>`;
+    ${Object.keys(aDays).length ? `近 7 天小A 新增：${daysK.map(d => `${esc(d.slice(5))} ${kfmt((aDays[d] || {}).new_tokens)}`).join("・")}<br>` : ""}
+    % 是各算各的：大C 那行佔大C 額度、小C 那行佔小C 額度。字數只算新增（快取不算）。排名表沒有小A：小A 的紀錄沒分專案。</div></section>`;
 }
 function todoPanel() {
   const T = S.todo || {josh: [], half: []}; T.ai = T.ai || T.half || [];
